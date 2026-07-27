@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dosja "Smart City" — Kamera në Shkolla</title>
+<meta name="description" content="Dokumentim qytetar i projektit 'Smart City': 375 kamera inteligjente në 20 shkolla të Tiranës, menaxhuar nga Policia e Shtetit dhe Presight AI/G42.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #141b1d;
+    --bg-2: #0f1517;
+    --panel: #1c2528;
+    --panel-alt: #232d30;
+    --line: #37454a;
+    --text: #f4f6f3;
+    --text-dim: #b7c1ba;
+    --text-dim-2: #8d9995;
+    --accent-rec: #ff6b4a;
+    --accent-data: #4fe3a8;
+    --accent-warn: #ffcd4e;
+    --radius: 3px;
+    --display: 'Oswald', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --body: 'IBM Plex Sans', sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px),
+      radial-gradient(ellipse 900px 500px at 50% -10%, #1b2426 0%, var(--bg-2) 60%);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  a{ color:var(--accent-data); }
+  a:focus-visible, button:focus-visible, .tile:focus-visible{
+    outline:2px solid var(--accent-warn);
+    outline-offset:3px;
+  }
+
+  ::selection{ background:var(--accent-rec); color:#0b0f0d; }
+
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    border-bottom:1px solid var(--line);
+    background:rgba(11,15,13,0.9);
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:blur(6px);
+  }
+  .topbar .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:56px;
+  }
+  .brand{
+    font-family:var(--mono); font-size:13px; letter-spacing:.08em;
+    color:var(--text-dim-2); text-transform:uppercase;
+    display:flex; align-items:center; gap:8px;
+  }
+  .brand .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--accent-rec);
+    animation:pulse 1.6s infinite;
+    box-shadow:0 0 6px var(--accent-rec);
+  }
+  .topbar nav{ display:flex; gap:22px; font-family:var(--mono); font-size:12.5px; }
+  .topbar nav a{ color:var(--text-dim); text-decoration:none; font-weight:500; }
+  .topbar nav a:hover{ color:var(--text); }
+
+  @keyframes pulse{
+    0%,100%{ opacity:1; } 50%{ opacity:.25; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .brand .dot{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:64px 0 40px; }
+  .case-id{
+    font-family:var(--mono); font-size:12.5px; color:var(--accent-rec);
+    letter-spacing:.12em; text-transform:uppercase; margin:0 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .case-id::before{ content:"●"; font-size:9px; }
+  h1{
+    font-family:var(--display); font-weight:600;
+    font-size:clamp(34px, 6vw, 62px);
+    line-height:1.02; letter-spacing:-.01em;
+    margin:0 0 18px; color:#fff;
+  }
+  h1 span{ color:var(--accent-data); }
+  .hero-sub{
+    max-width:640px; color:var(--text-dim); font-size:16.5px; margin:0 0 34px;
+  }
+  .hero-stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+    margin-bottom:8px;
+  }
+  .stat{ background:var(--panel); padding:18px 16px; }
+  .stat b{
+    display:block; font-family:var(--mono); font-size:28px; color:var(--accent-data);
+    font-weight:600;
+  }
+  .stat span{ font-size:12px; color:var(--text-dim-2); text-transform:uppercase; letter-spacing:.06em; }
+  @media (max-width:680px){ .hero-stats{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ---------- section shell ---------- */
+  section{ padding:56px 0; border-top:1px solid var(--line); }
+  .section-head{ margin-bottom:30px; }
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent-warn); margin:0 0 10px;
+  }
+  h2{
+    font-family:var(--display); font-size:clamp(24px,3.4vw,34px); font-weight:600;
+    margin:0; color:#fff; letter-spacing:-.01em;
+  }
+  .lede{ color:var(--text-dim); max-width:640px; margin-top:12px; font-size:15.5px; }
+
+  /* ---------- plain-language risk cards ---------- */
+  .risk-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:30px;
+  }
+  @media (max-width:720px){ .risk-grid{ grid-template-columns:1fr; } }
+  .risk-card{
+    background:var(--panel); border:1px solid var(--line); padding:24px;
+    border-top:3px solid var(--accent-warn);
+  }
+  .risk-card .tag{
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--accent-warn); display:block; margin-bottom:10px;
+  }
+  .risk-card h3{
+    font-family:var(--display); font-size:19px; font-weight:600; color:#fff;
+    margin:0 0 10px; letter-spacing:-.005em;
+  }
+  .risk-card p{ font-size:14.5px; color:var(--text-dim); margin:0; }
+
+  .action-box{
+    margin-top:36px; background:var(--panel-alt); border:1px solid var(--line);
+    padding:26px 28px;
+  }
+  .action-box h3{
+    font-family:var(--display); font-size:20px; color:#fff; margin:0 0 14px; font-weight:600;
+  }
+  .action-box ul{ margin:0; padding-left:20px; }
+  .action-box li{ font-size:14.5px; margin-bottom:8px; color:var(--text); }
+  .action-box li::marker{ color:var(--accent-data); }
+
+  /* ---------- camera wall (signature element) ---------- */
+  .wall-frame{
+    border:1px solid var(--line); background:var(--panel);
+    padding:14px; position:relative;
+  }
+  .wall-frame::before{
+    content:"REC"; position:absolute; top:10px; right:14px;
+    font-family:var(--mono); font-size:11px; color:var(--accent-rec);
+    letter-spacing:.1em; display:flex; align-items:center; gap:6px;
+  }
+  .wall-frame::after{
+    content:""; position:absolute; top:13px; right:52px;
+    width:7px; height:7px; border-radius:50%; background:var(--accent-rec);
+    animation:pulse 1.6s infinite; box-shadow:0 0 6px var(--accent-rec);
+  }
+  @media (prefers-reduced-motion: reduce){ .wall-frame::after{ animation:none; } }
+
+  .grid{
+    display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:30px;
+  }
+  @media (max-width:820px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:520px){ .grid{ grid-template-columns:repeat(2,1fr); } }
+
+  .tile{
+    background:var(--panel-alt); border:1px solid var(--line);
+    padding:12px 10px 10px; min-height:96px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    cursor:default; transition:background .15s, border-color .15s, transform .15s;
+    position:relative; overflow:hidden;
+  }
+  .tile::before{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+    pointer-events:none;
+  }
+  .tile:hover, .tile:focus-visible{
+    background:#1d272a; border-color:var(--accent-data); transform:translateY(-2px);
+  }
+  .tile .cam-no{ font-family:var(--mono); font-size:10px; color:var(--text-dim-2); }
+  .tile .cam-count{ font-family:var(--mono); font-size:22px; color:var(--accent-data); font-weight:600; }
+  .tile .cam-name{ font-size:11.5px; color:var(--text); line-height:1.25; }
+
+  .grid-note{
+    margin-top:14px; font-family:var(--mono); font-size:11.5px; color:var(--text-dim-2);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+
+  /* ---------- story ---------- */
+  .story p{ max-width:680px; color:var(--text); font-size:15.5px; }
+  .story .flag{
+    border-left:3px solid var(--accent-rec); padding:14px 18px; margin:24px 0;
+    background:var(--panel); font-size:15px; color:var(--text); max-width:680px;
+  }
+
+  /* ---------- dossier / questions ---------- */
+  .dossier-list{ list-style:none; margin:0; padding:0; }
+  .dossier-item{
+    display:grid; grid-template-columns:64px 1fr; gap:18px;
+    padding:18px 0; border-bottom:1px solid var(--line);
+  }
+  .dossier-item:first-child{ padding-top:0; }
+  .dossier-item .no{
+    font-family:var(--mono); color:var(--accent-warn); font-size:13px; padding-top:2px;
+  }
+  .dossier-item .cat{
+    font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--text-dim-2); margin-bottom:5px; display:block;
+  }
+  .dossier-item p{ margin:0; font-size:15px; }
+
+  /* ---------- profile cards ---------- */
+  .profiles{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:720px){ .profiles{ grid-template-columns:1fr; } }
+  .profile{
+    background:var(--panel); border:1px solid var(--line); padding:22px;
+  }
+  .profile h3{
+    font-family:var(--mono); font-size:13px; color:var(--accent-warn);
+    text-transform:uppercase; letter-spacing:.08em; margin:0 0 12px;
+  }
+  .profile p{ font-size:14.5px; color:var(--text); margin:0 0 10px; }
+  .profile .src{ font-size:12px; color:var(--text-dim-2); }
+  .profile .src a{ color:var(--text-dim-2); text-decoration:underline; }
+
+  /* ---------- sources ---------- */
+  .sources ol{ padding-left:20px; font-size:13.5px; color:var(--text-dim); }
+  .sources li{ margin-bottom:8px; }
+  .sources a{ color:var(--accent-data); }
+
+  footer{
+    border-top:1px solid var(--line); padding:34px 0 50px;
+    font-family:var(--mono); font-size:12px; color:var(--text-dim-2);
+  }
+  footer .wrap{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> Dosja "Smart City" Kamera në Shkolla / Qarku Tiranë</div>
+    <nav>
+      <a href="#pse">Pse ka rëndësi</a>
+      <a href="#harta">Kamerat</a>
+      <a href="#situata">Situata</a>
+      <a href="#pyetjet">Pyetjet</a>
+      <a href="#kompania">Kompania</a>
+      <a href="#burimet">Burimet</a>
+    </nav>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="case-id">Dosja "Smart City" Kamera në Shkolla &middot; Përditësuar 27 korrik 2026</p>
+    <h1>375 sy digjitalë,<br><span>20 shkolla</span>, zero përgjigje.</h1>
+    <p class="hero-sub">Projekti "Smart City" po vendos kamera me inteligjencë artificiale në shkollat e qarkut të Tiranës. Të dhënat e nxënësve do t'i menaxhojë Policia e Shtetit, ndërsa sistemin e ndërton një kompani e huaj nën shqyrtim ndërkombëtar. Kjo dosje mbledh faktet, pyetjet e hapura dhe referencat.</p>
+    <div class="hero-stats">
+      <div class="stat"><b>375</b><span>Kamera / 20 shkolla</span></div>
+      <div class="stat"><b>5,000+</b><span>Kamera në gjithë vendin</span></div>
+      <div class="stat"><b>3,000</b><span>Kamera trupi, Policia</span></div>
+      <div class="stat"><b>0</b><span>Kontratë e publikuar</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="pse">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Për prindërit dhe nxënësit</p>
+      <h2>Pse kjo nuk është thjesht "më shumë siguri"</h2>
+      <p class="lede">"Kamera për siguri" tingëllon si diçka e mirë, kush s'do që fëmija i vetë të jetë i sigurt? Por ky sistem specifik ka disa probleme që s'kanë të bëjnë me sigurinë, dhe që prekin drejtpërdrejt fëmijën tënd.</p>
+    </div>
+    <div class="risk-grid">
+      <div class="risk-card">
+        <span class="tag">Pëlqimi</span>
+        <h3>Fëmija nuk ka zgjedhur, as ti nuk je pyetur</h3>
+        <p>Nxënësit filmohen çdo ditë, pa mundësi refuzimi. Shumica e prindërve nuk u konsultua, as u informuan përpara se kamerat të vendoseshin. Vendimi u mor për fëmijën tënd, pa pëlqimin e tyre apo tëndin.</p>
+      </div>
+      <div class="risk-card">
+        <span class="tag">Përjetësia</span>
+        <h3>Një video e vjedhur është e përhershme</h3>
+        <p>Nëse dikush vjedh fjalëkalimin tënd, ti mund ta ndryshosh. Nëse rrjedh (leaks) fytyra ose sjellja e fëmijës nga një bazë të dhënash, s'ka "reset". Ai imazh mbetet, dhe s'e di kush e ka apo ku përfundon. Edhe nëse ti e fshin, kush e ka vjedhur mund ta publikojë përsëri.</p>
+      </div>
+      <div class="risk-card">
+        <span class="tag">Normalizimi</span>
+        <h3>Fëmijët mësohen të sillen të vetëdijshëm se janë nën vëzhgim</h3>
+        <p>Pjesë e rritjes është të gabosh, të eksperimentosh, të tregosh emocione pa u ndier i gjykuar. Kur fëmija e di se çdo lëvizje regjistrohet, mëson të fshihet apo të vetëcensurohet, jo domosdoshmërisht të sillet "mirë".</p>
+      </div>
+      <div class="risk-card">
+        <span class="tag">Përdorimi tjetër</span>
+        <h3>Sot "siguri", nesër diçka tjetër</h3>
+        <p>Asnjë ligj apo kontratë e publikuar nuk përcakton me saktësi e nuk kufizon shprehimisht mënyrën e përdorimit të këtyre videove në të ardhmen, disiplinim, vlerësim sjelljeje, apo qëllime që s'kanë lidhje fare me arsimin.</p>
+      </div>
+      <div class="risk-card">
+        <span class="tag">Pronësia</span>
+        <h3>Kompania që e mban sistemin nuk i përgjigjet një prindi shqiptar</h3>
+        <p>Presight AI/G42 është kompani e huaj, nën shqyrtim ndërkombëtar për transparencë. Nëse diçka shkon keq me të dhënat e fëmijës, s'ka rrugë të qartë ankimimi kundrejt kompanisë që i mban ato.</p>
+      </div>
+      <div class="risk-card">
+        <span class="tag">Papërgjegjshmëria</span>
+        <h3>Policia s'ka detyrim të tregojë si i përdor të dhënat</h3>
+        <p>Nuk dihet publikisht sa kohë ruhen videot, kush ka akses, apo nëse ka mbikëqyrje të pavarur. Pa transparencë, "siguria" bëhet një kuti e zezë që askush s'e kontrollon.</p>
+      </div>
+    </div>
+
+    <div class="action-box">
+      <h3>Çfarë mund të bësh si prind</h3>
+      <ul>
+        <li>Kërko me shkrim nga shkolla e fëmijës kontratën dhe rregulloren e përdorimit të kamerave.</li>
+        <li>Pyet drejtorinë arsimore vendore nëse është kryer vlerësim ndikimi mbi privatësinë (DPIA).</li>
+        <li>Kontakto Komisionerin për të Drejtën e Informimit dhe Mbrojtjen e të Dhënave Personale (IDP) për të raportuar shqetësimin.</li>
+        <li>Bashkohu me prindër të tjerë, një kërkesë kolektive nga këshilli i prindërve ka më shumë peshë se një kërkesë individuale.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="harta">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Harta e instalimit</p>
+      <h2>Ku vendosen kamerat</h2>
+      <p class="lede">20 shkolla publike, sipas listës së siguruar nga A2 CNN (6 prill 2026). Numri tregon kamerat "Smart City" të parashikuara për çdo shkollë.</p>
+    </div>
+    <div class="wall-frame">
+      <div class="grid" id="cameraGrid"></div>
+      <div class="grid-note">
+        <span>Burimi: A2 CNN, 6 prill 2026</span>
+        <span>Menaxhim: Policia e Shtetit</span>
+        <span>Zbatues: Presight AI (G42)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="situata" class="story">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Konteksti</p>
+      <h2>Si erdhi deri këtu</h2>
+    </div>
+    <p>Në tetor 2024, 14-vjeçari Martin Cani u vra nga një bashkëmoshatar te shkolla "Fan Noli" në Tiranë. Ngjarja shkaktoi mbylljen për një vit të TikTok-ut dhe hodhi themelet e idesë për kamera inteligjente në shkolla.</p>
+    <p>Më 6 prill 2026, A2 CNN zbuloi se projekti kishte nisur zbatimin: 375 kamera "Smart City" në 9 shkolla të mesme dhe 11 shkolla 9-vjeçare të qarkut të Tiranës. Gjimnazi "Qemal Stafa" do të ketë numrin më të lartë, 31 kamera, ndjekur nga "Karl Gega" me 30 dhe "Avni Rustemi" me 24.</p>
+    <div class="flag">Projekti nuk kufizohet te shkollat. Synohet një rrjet kombëtar prej mbi 5,000 kamerash inteligjente në rrugë e qytete, plus 3,000 kamera trupi për efektivët e Policisë së Shtetit, një infrastrukturë survejimi në shkallë kombëtare, e menaxhuar nga një kompani e huaj.</div>
+    <p>Zbatues i projektit është Presight AI, pjesë e grupit G42 me bazë në Abu Dhabi, Emiratet e Bashkuara Arabe.</p>
+  </div>
+</section>
+
+<section id="pyetjet">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Pika të pazgjidhura</p>
+      <h2>Çfarë kërkon përgjigje publike</h2>
+      <p class="lede">Policia e Shtetit nuk ka historik apo ekspertizë të njohur publikisht në menaxhimin e infrastrukturës AI në këtë shkallë. Këto janë pyetjet minimale që duhen sqaruar përpara se sistemi të vihet plotësisht në funksionim.</p>
+    </div>
+    <ul class="dossier-list" id="dossierList"></ul>
+  </div>
+</section>
+
+<section id="kompania">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Kush e ndërton sistemin?</p>
+      <h2>Presight AI / G42 - dosja e kompanisë</h2>
+      <p class="lede">Kompania zbatuese është nën shqyrtim të vazhdueshëm ndërkombëtar për transparencën e qeverisjes së të dhënave dhe lidhjet me palë të treta.</p>
+    </div>
+    <div class="profiles">
+      <div class="profile">
+        <h3>Lidhjet me Kinën</h3>
+        <p>G42, kompania mëmë e Presight, ka hapur filiale në Kinë. Drejtori i saj i investimeve ka qenë më parë drejtor operacional i një firme kineze AI të sanksionuar nga SHBA më 2019 për ndihmesë ndaj survejimit të popullsisë ujgure.</p>
+        <p class="src">Burimi: <a href="https://www.thewirechina.com/2023/12/03/g42s-ties-to-china-run-deep-g42-peng-xiao/" target="_blank" rel="noopener">The Wire China</a></p>
+      </div>
+      <div class="profile">
+        <h3>Shqyrtim nga Kongresi i SHBA</h3>
+        <p>Në janar 2024, kryetari i Komitetit të Kongresit për Partinë Komuniste Kineze kërkoi hetim zyrtar mbi G42 për rreziqe kontrolli eksporti, për shkak të lidhjeve me kompani ushtarake kineze dhe entitete të sanksionuara si Huawei.</p>
+        <p class="src">Burimi: <a href="https://chinaselectcommittee.house.gov/media/press-releases/gallagher-calls-usg-investigate-ai-firm-g42-ties-prc-military-intelligence" target="_blank" rel="noopener">House Select Committee on the CCP</a></p>
+      </div>
+      <div class="profile">
+        <h3>Survejim i dokumentuar te COP28</h3>
+        <p>Në samitin COP28 në Dubai, mbi 12,000 kamera të G42/Presight monitoronin zonën e samitit. Kompania është akuzuar edhe se mund të ketë mbledhur fshehurazi material gjenetik nga qytetarë amerikanë për llogari të qeverisë kineze.</p>
+        <p class="src">Burimi: <a href="https://www.euronews.com/next/2023/12/12/at-cop28-12000-surveillance-cameras-are-causing-concerns-about-civil-liberties" target="_blank" rel="noopener">Euronews</a></p>
+      </div>
+      <div class="profile">
+        <h3>Reagimi i partnerëve amerikanë</h3>
+        <p>Pas presionit nga ligjvënësit amerikanë, Microsoft e kufizoi marrëveshjen e saj me G42 vetëm në qira produktesh AI, duke hequr transferimin e teknologjisë së ndjeshme.</p>
+        <p class="src">Burimi: <a href="https://www.fdd.org/analysis/op_eds/2025/04/10/to-beat-china-america-must-balance-ai-innovation-with-national-security/" target="_blank" rel="noopener">FDD</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="burimet" class="sources">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Verifikim</p>
+      <h2>Burimet</h2>
+    </div>
+    <ol>
+      <li>A2 CNN — "Smart City hyn në gjimnaze dhe 9-vjeçare, 375 kamera inteligjente në 20 shkolla në qarkun e Tiranës", 6 prill 2026.</li>
+      <li>The Wire China — "G42's Ties To China Run Deep", dhjetor 2023.</li>
+      <li>House Select Committee on the CCP — letër drejtuar Sekretares së Tregtisë të SHBA, janar 2024.</li>
+      <li>Euronews — "At COP28, 12,000 surveillance cameras are causing concerns about civil liberties", dhjetor 2023.</li>
+      <li>Foundation for Defense of Democracies (FDD) — "To Beat China, America Must Balance AI Innovation with National Security", prill 2025.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Dosje qytetare, jo-zyrtare &middot; përditësohet me informacion të ri</span>
+    <span>Ndërtuar për transparencë publike</span>
+  </div>
+</footer>
+
+<script>
+  const schools = [
+    ["Qemal Stafa (e mesme)", 31],
+    ["Karl Gega (profesionale)", 30],
+    ["Ibrahim Rugova (e mesme)", 23],
+    ["Isa Boletini (e mesme)", 22],
+    ["Bajram Curri (9-vj.)", 22],
+    ["Avni Rustemi (9-vj.)", 24],
+    ["Aleks Buda (e mesme)", 20],
+    ["Kongresi i Manastirit (9-vj.)", 20],
+    ["Teknike-Ekonomike (e mesme)", 19],
+    ["Petro Nini Luarasi (e mesme)", 19],
+    ["Kamëz (profesionale)", 17],
+    ["Ramazan Jarani (9-vj.)", 17],
+    ["Hoxha Tahsin (9-vj.)", 17],
+    ["Gjon Buzuku (9-vj.)", 17],
+    ["Vaçe Zela (9-vj.)", 15],
+    ["Ahmet Gashi (9-vj.)", 14],
+    ["Jeronim De Rada (9-vj.)", 13],
+    ["Partizani (e mesme)", 12],
+    ["Marie Logoreci (9-vj.)", 12],
+    ["Fan Noli (9-vj.)", 11],
+  ];
+
+  const grid = document.getElementById('cameraGrid');
+  schools.forEach((s, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.tabIndex = 0;
+    tile.innerHTML = `
+      <span class="cam-no">CAM-${String(i+1).padStart(2,'0')}</span>
+      <span class="cam-count">${s[1]}</span>
+      <span class="cam-name">${s[0]}</span>
+    `;
+    grid.appendChild(tile);
+  });
+
+  const dossier = [
+    ["RUAJTJA", "Ku ruhen fizikisht të dhënat — në Shqipëri apo në serverë jashtë vendit?"],
+    ["RUAJTJA", "Kush është pronar i infrastrukturës cloud — shteti apo Presight/G42?"],
+    ["RUAJTJA", "Sa kohë ruhet një regjistrim (footage) para fshirjes automatike?"],
+    ["RUAJTJA", "A janë të dhënat e enkriptuara gjatë transmetimit dhe ruajtjes?"],
+    ["AKSESI", "Cilat institucione kanë akses live dhe cilat vetëm pas ngjarjes?"],
+    ["AKSESI", "A ka akses stafi i Presight/G42 nga jashtë vendit për mirëmbajtje apo trajnim algoritmi?"],
+    ["AKSESI", "A kërkohet urdhër gjykate për të parë regjistrimin (footage), apo policia ka akses të drejtpërdrejtë?"],
+    ["AKSESI", "A mbahet regjistër (log) i çdo aksesi — kush pa çfarë dhe kur?"],
+    ["PËRDORIMI", "A përdoret njohja e fytyrës, apo vetëm video e thjeshtë?"],
+    ["PËRDORIMI", "A trajnohen modele AI mbi këto imazhe, dhe a dalin të dhënat jashtë vendit për këtë qëllim?"],
+    ["PËRDORIMI", "A mund të përdoren të dhënat për qëllime përtej sigurisë — monitorim sjelljeje, disiplinim?"],
+    ["PËRDORIMI", "Cila është baza ligjore specifike që autorizon përpunimin e të dhënave të të miturve?"],
+    ["KONTRATA", "A është publikuar kontrata me Presight AI/G42 — vlera dhe kushtet e pronësisë së të dhënave?"],
+    ["KONTRATA", "A ka kryer Komisioneri për të Drejtën e Informimit (IDP) vlerësim ndikimi mbi privatësinë?"],
+    ["KONTRATA", "A janë informuar prindërit dhe shkollat përpara instalimit?"],
+    ["KONTRATA", "Çfarë ndodh me të dhënat nëse kontrata mbaron apo ndryshon qeveria?"],
+  ];
+
+  const list = document.getElementById('dossierList');
+  dossier.forEach((d, i) => {
+    const li = document.createElement('li');
+    li.className = 'dossier-item';
+    li.innerHTML = `
+      <span class="no">${String(i+1).padStart(3,'0')}</span>
+      <div><span class="cat">${d[0]}</span><p>${d[1]}</p></div>
+    `;
+    list.appendChild(li);
+  });
+</script>
+
+</body>
+</html>
