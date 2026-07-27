@@ -253,6 +253,66 @@
     font-family:var(--mono); font-size:12px; color:var(--text-dim-2);
   }
   footer .wrap{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+  /* ==========================================================
+     MOBILE FIXES (≤600px) — layout/spacing only, same look/feel
+     ========================================================== */
+  @media (max-width:600px){
+    .wrap{ padding:0 16px; }
+
+    /* topbar: brand + nav no longer fight for one row.
+       Nav becomes a horizontally-scrollable strip instead of
+       wrapping/squishing the sticky header. */
+    .topbar .wrap{
+      flex-direction:column; align-items:flex-start;
+      height:auto; padding-top:10px; padding-bottom:0;
+      gap:8px;
+    }
+    .brand{ font-size:11px; line-height:1.3; padding-bottom:2px; }
+    .topbar nav{
+      width:100%; gap:16px; overflow-x:auto; white-space:nowrap;
+      padding-bottom:10px; -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+    }
+    .topbar nav::-webkit-scrollbar{ display:none; }
+    .topbar nav a{ flex:0 0 auto; }
+
+    /* hero */
+    .hero{ padding:36px 0 28px; }
+    .hero-sub{ font-size:15px; margin-bottom:26px; }
+    .hero-stats{ grid-template-columns:repeat(2,1fr); }
+    .stat{ padding:14px 12px; }
+    .stat b{ font-size:23px; }
+
+    /* generic section rhythm */
+    section{ padding:40px 0; }
+    .section-head{ margin-bottom:22px; }
+    .lede{ font-size:14.5px; }
+
+    /* risk + action cards */
+    .risk-grid{ grid-template-columns:1fr; gap:12px; margin-top:22px; }
+    .risk-card{ padding:20px; }
+    .action-box{ padding:20px; }
+
+    /* camera wall: keep tiles readable instead of shrinking to
+       illegible slivers */
+    .grid{ grid-template-columns:repeat(2,1fr); gap:8px; margin-top:22px; }
+    .wall-frame{ padding:12px; }
+    .wall-frame::before{ top:8px; right:12px; font-size:10px; }
+    .wall-frame::after{ top:11px; right:46px; }
+    .grid-note{ font-size:10.5px; flex-direction:column; gap:4px; }
+
+    /* dossier list: number sits above the question instead of
+       cramping into a fixed 64px column */
+    .dossier-item{ grid-template-columns:1fr; gap:4px; padding:14px 0; }
+    .dossier-item .no{ padding-top:0; }
+
+    /* company profiles */
+    .profiles{ gap:12px; }
+    .profile{ padding:18px; }
+
+    footer .wrap{ flex-direction:column; gap:6px; }
+  }
 </style>
 </head>
 <body>
